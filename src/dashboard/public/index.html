@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OMNIBOT — Control Dashboard</title>
+    <meta name="description" content="OMNIBOT WhatsApp Gemini AI Assistant management console" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="loginView" class="login-shell hidden">
+      <div class="login-card">
+        <div class="brand-row">
+          <div class="brand-mark">OB</div>
+          <div>
+            <h1>OMNIBOT</h1>
+            <p class="muted">WhatsApp Gemini AI Control Plane</p>
+          </div>
+        </div>
+        <form id="loginForm" class="stack">
+          <label class="field">
+            <span>Dashboard Password / Boot Token</span>
+            <input
+              id="loginToken"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter password or one-time console token"
+              required
+            />
+          </label>
+          <p id="loginError" class="error-text hidden"></p>
+          <button type="submit" class="btn primary full">Sign In</button>
+        </form>
+        <p class="hint">
+          If <code>DASHBOARD_PASSWORD</code> is not set in environment variables, check your server console logs for the generated access token.
+        </p>
+      </div>
+    </div>
+
+    <div id="appShell" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="brand-row">
+          <div class="brand-mark">OB</div>
+          <div>
+            <div class="brand-title" id="sidebarBotName">OMNIBOT</div>
+            <div class="status-inline">
+              <span id="waDot" class="dot"></span>
+              <span id="waStateLabel">Connecting...</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="navTabs">
+          <button class="nav-btn active" data-tab="overview">Overview &amp; Link</button>
+          <button class="nav-btn" data-tab="users">Users</button>
+          <button class="nav-btn" data-tab="commands">Commands</button>
+          <button class="nav-btn" data-tab="settings">AI &amp; Features</button>
+          <button class="nav-btn" data-tab="logs">Logs &amp; Stats</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button id="restartBtn" class="btn subtle full">Restart Transport</button>
+          <button id="logoutBtn" class="btn ghost full">Sign Out</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <h1 id="pageTitle">Overview &amp; WhatsApp Link</h1>
+          <div class="topbar-actions">
+            <span class="chip" id="uptimeChip">Uptime: 0s</span>
+            <span class="chip" id="ramChip">RAM: 0 MB</span>
+          </div>
+        </header>
+
+        <!-- OVERVIEW TAB -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="metrics-grid">
+            <div class="stat-card">
+              <span class="stat-label">WhatsApp Session</span>
+              <strong class="stat-value" id="statWa">--</strong>
+              <span class="stat-sub" id="statWaUser">Not linked</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Gemini AI Model</span>
+              <strong class="stat-value" id="statAiModel">--</strong>
+              <span class="stat-sub" id="statAiReady">Checking key...</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Messages Today</span>
+              <strong class="stat-value" id="statMsgsToday">0</strong>
+              <span class="stat-sub" id="statAiToday">0 AI calls today</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Known Users</span>
+              <strong class="stat-value" id="statUsers">0</strong>
+              <span class="stat-sub" id="statReminders">0 pending reminders</span>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>WhatsApp Device Pairing</h2>
+                <button id="resetSessionBtn" class="btn danger small">Reset Session</button>
+              </div>
+              <div id="qrContainer" class="qr-box">
+                <p class="muted">Waiting for WhatsApp status...</p>
+              </div>
+              <form id="pairCodeForm" class="inline-form">
+                <input
+                  id="pairPhoneInput"
+                  type="tel"
+                  placeholder="Phone digits with country code (e.g. 2348012345678)"
+                />
+                <button type="submit" class="btn primary">Get Pairing Code</button>
+              </form>
+              <div id="pairCodeDisplay" class="pair-banner hidden"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>System &amp; Reliability</h2>
+              </div>
+              <dl class="kv-list">
+                <div><dt>Transport Mode</dt><dd id="sysMode">--</dd></div>
+                <div><dt>Node.js Runtime</dt><dd id="sysNode">--</dd></div>
+                <div><dt>Platform</dt><dd id="sysPlatform">--</dd></div>
+                <div><dt>Command Prefix</dt><dd id="sysPrefix">!</dd></div>
+                <div><dt>Reconnect Attempt</dt><dd id="sysReconnect">0</dd></div>
+                <div><dt>Last Error</dt><dd id="sysLastErr">None</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <!-- USERS TAB -->
+        <section id="tab-users" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>User Management</h2>
+              <input id="userSearch" class="search-input" type="search" placeholder="Search name or phone..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Msgs / AI</th>
+                    <th>Persona</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMMANDS TAB -->
+        <section id="tab-commands" class="tab-panel">
+          <div class="split-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Create Custom Command</h2>
+              </div>
+              <form id="customCmdForm" class="stack">
+                <label class="field">
+                  <span>Trigger (without prefix)</span>
+                  <input id="cmdTrigger" type="text" placeholder="e.g. rules" required />
+                </label>
+                <label class="field">
+                  <span>Response (supports {user} and {args})</span>
+                  <textarea id="cmdResponse" rows="3" placeholder="Welcome {user}! Follow group rules." required></textarea>
+                </label>
+                <button type="submit" class="btn primary">Save Custom Command</button>
+              </form>
+              <div id="customCmdList" class="stack top-gap"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Built-in Commands</h2>
+              </div>
+              <div id="builtinCmdList" class="cmd-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI & FEATURES TAB -->
+        <section id="tab-settings" class="tab-panel">
+          <form id="settingsForm" class="split-grid">
+            <div class="panel stack">
+              <h2>Gemini AI &amp; Bot Settings</h2>
+              <label class="field">
+                <span>Bot Display Name</span>
+                <input id="cfgBotName" type="text" />
+              </label>
+              <label class="field">
+                <span>Command Prefix</span>
+                <input id="cfgPrefix" type="text" maxlength="3" />
+              </label>
+              <label class="field">
+                <span>Gemini API Key (leave blank to keep current)</span>
+                <input id="cfgGeminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Gemini Model</span>
+                <select id="cfgModel">
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Balanced)</option>
+                  <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+                  <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy Fast)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Default Persona</span>
+                <select id="cfgPersona"></select>
+              </label>
+              <div class="two-col">
+                <label class="field">
+                  <span>Temperature (0–2)</span>
+                  <input id="cfgTemp" type="number" min="0" max="2" step="0.1" />
+                </label>
+                <label class="field">
+                  <span>History Turns</span>
+                  <input id="cfgHistory" type="number" min="2" max="50" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Extra System Instructions</span>
+                <textarea id="cfgSystemExtra" rows="3" placeholder="Optional custom behavior rules..."></textarea>
+              </label>
+              <label class="field">
+                <span>New Dashboard Password (optional, min 8 chars)</span>
+                <input id="cfgDashPass" type="password" placeholder="Leave blank to keep unchanged" autocomplete="new-password" />
+              </label>
+              <button type="submit" class="btn primary">Save Settings</button>
+              <p id="settingsSavedMsg" class="success-text hidden">Settings saved.</p>
+            </div>
+
+            <div class="panel stack">
+              <h2>Feature Toggles</h2>
+              <div id="featureToggles" class="toggle-grid"></div>
+            </div>
+          </form>
+        </section>
+
+        <!-- LOGS & STATS TAB -->
+        <section id="tab-logs" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>14-Day Usage Activity</h2>
+            </div>
+            <div id="dailyChart" class="bar-chart"></div>
+          </div>
+
+          <div class="panel top-gap">
+            <div class="panel-head">
+              <h2>Live Runtime Logs</h2>
+              <select id="logLevelFilter" class="select-compact">
+                <option value="all">All Levels</option>
+                <option value="info">Info</option>
+                <option value="warn">Warn</option>
+                <option value="error">Error</option>
+              </select>
+            </div>
+            <div id="logStream" class="log-box"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

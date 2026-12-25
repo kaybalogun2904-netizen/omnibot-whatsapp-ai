@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+auth_info/
+logs/
+*.db
+*.db-journal
+*.log
+*.zip
+.DS_Store
